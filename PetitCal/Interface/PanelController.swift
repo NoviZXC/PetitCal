@@ -165,7 +165,7 @@ final class PanelController: NSObject, NSWindowDelegate, NSPopoverDelegate {
         DispatchQueue.main.async { [self] in
             // Don't lose a new event that isn't saved, for example when the
             // user goes to another app to copy something for it.
-            guard panel.isVisible, !preferences.bool(kPinItsycal), newEventPopover == nil else { return }
+            guard panel.isVisible, !preferences.bool(kPinPanel), newEventPopover == nil else { return }
             var window = NSApp.keyWindow
             while let current = window {
                 if current === panel { return }
@@ -288,7 +288,7 @@ final class PanelController: NSObject, NSWindowDelegate, NSPopoverDelegate {
                     model.showDetails(!model.showsDetails)
                 case "w": preferences.toggle(kShowWeeks)
                 case ".": preferences.toggle(kShowLocation)
-                case "p": preferences.toggle(kPinItsycal)
+                case "p": preferences.toggle(kPinPanel)
                 case "h": model.moveSelection(days: model.repeated(-1))
                 case "l": model.moveSelection(days: model.repeated(1))
                 case "j": model.moveSelection(days: model.repeated(7))

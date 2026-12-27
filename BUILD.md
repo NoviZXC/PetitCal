@@ -12,11 +12,11 @@ cp Local.xcconfig.example Local.xcconfig
 
 `scripts/notarize-app.sh` says how to set up the certificate and Apple credentials it needs.
 
-Before publishing 1.3, rename the repository from ItsycalPlus to PetitCal: the script stops if the new address doesn't work. Never create another repository called ItsycalPlus, because copies of 1.2 look for updates at the old address and GitHub only redirects it while that name is free.
+The repository was called ItsycalPlus before 1.3. Never create another repository with that name, because copies of 1.2 look for updates at the old address and GitHub only redirects it while that name is free.
 
 Raise both `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` first, because updates are compared by the second one.
 
-Updates are signed with a private key that's in the Keychain of the Mac that makes the releases, in the `ItsycalPlus` account. Keep a copy of it somewhere safe: without it, installed copies can't be updated. A fork needs its own key and address, in `SUPublicEDKey` and `SUFeedURL` in `Itsycal/Info.plist`. See [Sparkle's documentation](https://sparkle-project.org/documentation/).
+Updates are signed with a private key that's in the Keychain of the Mac that makes the releases, in the `ItsycalPlus` account. Keep a copy of it somewhere safe: without it, installed copies can't be updated. A fork needs its own key and address, in `SUPublicEDKey` and `SUFeedURL` in `PetitCal/Info.plist`. See [Sparkle's documentation](https://sparkle-project.org/documentation/).
 
 ### The App Store version
 

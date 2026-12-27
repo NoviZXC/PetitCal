@@ -1,5 +1,5 @@
 //
-//  Itsycal.h
+//  PetitCal.h
 //  Itsycal
 //
 //  Created by Sanjay Madan on 2/3/15.
@@ -11,7 +11,7 @@
 #import "MoDate.h"
 
 // NSUserDefaults keys
-extern NSString * const kPinItsycal;
+extern NSString * const kPinPanel;
 extern NSString * const kShowEventDays;
 extern NSString * const kShowWeeks;
 extern NSString * const kWeekStartDOW;

@@ -1,15 +1,16 @@
 //
-//  Itsycal.m
+//  PetitCal.m
 //  Itsycal
 //
 //  Created by Sanjay Madan on 2/3/15.
 //  Copyright (c) 2015 mowglii.com. All rights reserved.
 //
 
-#import "Itsycal.h"
+#import "PetitCal.h"
 
 // NSUserDefaults keys
-NSString * const kPinItsycal = @"PinItsycal";
+// The saved name can't change, or people would lose the setting.
+NSString * const kPinPanel = @"PinItsycal";
 NSString * const kShowEventDays = @"ShowEventDays";
 NSString * const kShowWeeks = @"ShowWeeks";
 NSString * const kWeekStartDOW = @"WeekStartDOW";

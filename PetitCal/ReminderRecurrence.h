@@ -13,7 +13,7 @@
 
 // EventKit expands repeating events, but not repeating reminders: a
 // repeating reminder is a single item due on its current occurrence.
-// Calendar shows its later occurrences too, so Itsycal expands the rule
+// Calendar shows its later occurrences too, so Petit Cal expands the rule
 // itself, as RFC 5545 does, which matches Calendar.
 //
 // Returns the occurrences after start (the reminder's current due date,

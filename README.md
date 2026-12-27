@@ -100,7 +100,7 @@ Other apps can open a date with `petitcal://date/2026-12-31` or `petitcal://date
 
 See [BUILD.md](BUILD.md) and [CONTRIBUTING.md](CONTRIBUTING.md). Debug builds can show made-up events, without access to your calendars, when run with `-SampleData YES`.
 
-The interface is in [`Itsycal/Interface`](Itsycal/Interface), and the event engine is in [`EventCenter.m`](Itsycal/EventCenter.m).
+The interface is in [`PetitCal/Interface`](PetitCal/Interface), and the event engine is in [`EventCenter.m`](PetitCal/EventCenter.m).
 
 ## More from me
 

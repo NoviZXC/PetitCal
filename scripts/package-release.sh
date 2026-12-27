@@ -51,7 +51,7 @@ xcodebuild -quiet -project PetitCal.xcodeproj -scheme PetitCal -configuration Re
     DSTROOT="$derived/root" INSTALL_PATH=/ SKIP_INSTALL=NO build
 
 app=$(find "$derived" -name "Petit Cal.app" -type d -prune | head -1)
-scripts/notarize-app.sh "$app" Itsycal/PetitCal.entitlements
+scripts/notarize-app.sh "$app" PetitCal/PetitCal.entitlements
 version=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")
 minimum=$(plutil -extract LSMinimumSystemVersion raw "$app/Contents/Info.plist")
 name="PetitCal-$version-macOS$minimum.zip"
@@ -70,7 +70,7 @@ for unpacked in "Petit Cal.app" ItsycalPlus.app; do
 done
 
 # Sparkle's tools, from the same release as the framework in the project.
-sparkle=$(plutil -extract CFBundleShortVersionString raw Itsycal/Frameworks/Sparkle.framework/Resources/Info.plist)
+sparkle=$(plutil -extract CFBundleShortVersionString raw PetitCal/Frameworks/Sparkle.framework/Resources/Info.plist)
 checksum=d1ab0b72bb04127d1bc3c530a65521a69399149c772d18937e4b5a18a73ade98
 curl -fsSL -o "$derived/sparkle.tar.xz" "https://github.com/sparkle-project/Sparkle/releases/download/$sparkle/Sparkle-$sparkle.tar.xz"
 echo "$checksum  $derived/sparkle.tar.xz" | shasum -a 256 -c - > /dev/null

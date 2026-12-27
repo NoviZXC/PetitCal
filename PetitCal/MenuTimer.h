@@ -15,7 +15,7 @@ NS_ASSUME_NONNULL_BEGIN
 // timer keeps counting while the Mac sleeps and isn't affected by
 // changes to the clock. Its end time is saved so the timer survives a
 // relaunch. When it ends, an alarm rings, unless it ended while the Mac
-// was asleep or Itsycal wasn't running.
+// was asleep or Petit Cal wasn't running.
 @interface MenuTimer : NSObject
 
 // The items to put in the status item's context menu: a "Timer"

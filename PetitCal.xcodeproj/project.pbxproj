@@ -30,7 +30,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		92488FE73072079E00E9229D /* Exceptions for "Itsycal" folder in "PetitCal" target */ = {
+		92488FE73072079E00E9229D /* Exceptions for "PetitCal" folder in "PetitCal" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				"Info-Store.plist",
@@ -38,7 +38,7 @@
 			);
 			target = 9242A55B1A82A136005AA4B3 /* PetitCal */;
 		};
-		92570E103080000000AA0001 /* Exceptions for "Itsycal" folder in "PetitCalStore" target */ = {
+		92570E103080000000AA0001 /* Exceptions for "PetitCal" folder in "PetitCalStore" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Frameworks/Sparkle.framework,
@@ -52,7 +52,7 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
-		92488FE83072079E00E9229D /* Exceptions for "Itsycal" folder in "Copy Files" phase from "PetitCal" target */ = {
+		92488FE83072079E00E9229D /* Exceptions for "PetitCal" folder in "Copy Files" phase from "PetitCal" target */ = {
 			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
 			attributesByRelativePath = {
 				Frameworks/MASShortcut.framework = (CodeSignOnCopy, RemoveHeadersOnCopy, );
@@ -64,7 +64,7 @@
 				Frameworks/Sparkle.framework,
 			);
 		};
-		92570E113080000000AA0001 /* Exceptions for "Itsycal" folder in "Copy Files" phase from "PetitCalStore" target */ = {
+		92570E113080000000AA0001 /* Exceptions for "PetitCal" folder in "Copy Files" phase from "PetitCalStore" target */ = {
 			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
 			attributesByRelativePath = {
 				Frameworks/MASShortcut.framework = (CodeSignOnCopy, RemoveHeadersOnCopy, );
@@ -77,15 +77,15 @@
 /* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		92488FB93072079D00E9229D /* Itsycal */ = {
+		92488FB93072079D00E9229D /* PetitCal */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				92488FE73072079E00E9229D /* Exceptions for "Itsycal" folder in "PetitCal" target */,
-				92488FE83072079E00E9229D /* Exceptions for "Itsycal" folder in "Copy Files" phase from "PetitCal" target */,
-				92570E103080000000AA0001 /* Exceptions for "Itsycal" folder in "PetitCalStore" target */,
-				92570E113080000000AA0001 /* Exceptions for "Itsycal" folder in "Copy Files" phase from "PetitCalStore" target */,
+				92488FE73072079E00E9229D /* Exceptions for "PetitCal" folder in "PetitCal" target */,
+				92488FE83072079E00E9229D /* Exceptions for "PetitCal" folder in "Copy Files" phase from "PetitCal" target */,
+				92570E103080000000AA0001 /* Exceptions for "PetitCal" folder in "PetitCalStore" target */,
+				92570E113080000000AA0001 /* Exceptions for "PetitCal" folder in "Copy Files" phase from "PetitCalStore" target */,
 			);
-			path = Itsycal;
+			path = PetitCal;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -107,7 +107,7 @@
 		9242A5531A82A136005AA4B3 = {
 			isa = PBXGroup;
 			children = (
-				92488FB93072079D00E9229D /* Itsycal */,
+				92488FB93072079D00E9229D /* PetitCal */,
 				9242A55D1A82A136005AA4B3 /* Products */,
 				92CF00001A82A136005AA4B3 /* Local.xcconfig */,
 			);
@@ -137,7 +137,7 @@
 			buildRules = (
 			);
 			fileSystemSynchronizedGroups = (
-				92488FB93072079D00E9229D /* Itsycal */,
+				92488FB93072079D00E9229D /* PetitCal */,
 			);
 			name = PetitCal;
 			productName = PetitCal;
@@ -156,7 +156,7 @@
 			buildRules = (
 			);
 			fileSystemSynchronizedGroups = (
-				92488FB93072079D00E9229D /* Itsycal */,
+				92488FB93072079D00E9229D /* PetitCal */,
 			);
 			name = PetitCalStore;
 			productName = PetitCalStore;
@@ -244,7 +244,7 @@
 				CURRENT_PROJECT_VERSION = 6;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"$(PROJECT_DIR)/Itsycal/Frameworks",
+					"$(PROJECT_DIR)/PetitCal/Frameworks",
 				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -255,7 +255,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.hansquiroz.PetitCal;
 				PRODUCT_MODULE_NAME = PetitCal;
 				PRODUCT_NAME = "Petit Cal";
-				SWIFT_OBJC_BRIDGING_HEADER = "Itsycal/Interface/Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "PetitCal/Interface/Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
@@ -323,7 +323,7 @@
 				CURRENT_PROJECT_VERSION = 6;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"$(PROJECT_DIR)/Itsycal/Frameworks",
+					"$(PROJECT_DIR)/PetitCal/Frameworks",
 				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -334,7 +334,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.hansquiroz.PetitCal;
 				PRODUCT_MODULE_NAME = PetitCal;
 				PRODUCT_NAME = "Petit Cal";
-				SWIFT_OBJC_BRIDGING_HEADER = "Itsycal/Interface/Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "PetitCal/Interface/Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
@@ -391,8 +391,8 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 92CF00001A82A136005AA4B3 /* Local.xcconfig */;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = Itsycal/PetitCal.entitlements;
-				INFOPLIST_FILE = Itsycal/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = PetitCal/PetitCal.entitlements;
+				INFOPLIST_FILE = PetitCal/Info.plist;
 			};
 			name = Debug;
 		};
@@ -400,9 +400,9 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 92CF00001A82A136005AA4B3 /* Local.xcconfig */;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = Itsycal/PetitCal.entitlements;
+				CODE_SIGN_ENTITLEMENTS = PetitCal/PetitCal.entitlements;
 				COPY_PHASE_STRIP = NO;
-				INFOPLIST_FILE = Itsycal/Info.plist;
+				INFOPLIST_FILE = PetitCal/Info.plist;
 			};
 			name = Release;
 		};
@@ -410,13 +410,13 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 92CF00001A82A136005AA4B3 /* Local.xcconfig */;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = Itsycal/PetitCalStore.entitlements;
+				CODE_SIGN_ENTITLEMENTS = PetitCal/PetitCalStore.entitlements;
 				CONFIGURATION_BUILD_DIR = "$(BUILD_DIR)/$(CONFIGURATION)-Store";
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
 					"APP_STORE=1",
 				);
-				INFOPLIST_FILE = "Itsycal/Info-Store.plist";
+				INFOPLIST_FILE = "PetitCal/Info-Store.plist";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) APP_STORE";
 			};
 			name = Debug;
@@ -425,14 +425,14 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 92CF00001A82A136005AA4B3 /* Local.xcconfig */;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = Itsycal/PetitCalStore.entitlements;
+				CODE_SIGN_ENTITLEMENTS = PetitCal/PetitCalStore.entitlements;
 				CONFIGURATION_BUILD_DIR = "$(BUILD_DIR)/$(CONFIGURATION)-Store";
 				COPY_PHASE_STRIP = NO;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
 					"APP_STORE=1",
 				);
-				INFOPLIST_FILE = "Itsycal/Info-Store.plist";
+				INFOPLIST_FILE = "PetitCal/Info-Store.plist";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) APP_STORE";
 			};
 			name = Release;
