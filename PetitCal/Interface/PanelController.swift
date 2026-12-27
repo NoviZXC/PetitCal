@@ -75,6 +75,12 @@ final class PanelController: NSObject, NSWindowDelegate, NSPopoverDelegate {
     private var detailPopover: NSPopover?
     private var detailInfo: EventInfo?
     private var newEventPopover: NSPopover?
+    /// The event in the form. It stays here for a while when the form
+    /// closes without saving or canceling.
+    private var draft: NewEvent?
+    private var draftClosed: TimeInterval = 0
+    /// The click that closed the form.
+    private var closingClick: Int?
     private var datePopover: NSPopover?
 
     init(model: CalendarModel, statusItem: NSStatusItem) {
@@ -163,8 +169,8 @@ final class PanelController: NSObject, NSWindowDelegate, NSPopoverDelegate {
     /// window, unless it's pinned.
     private func hideIfInactive() {
         DispatchQueue.main.async { [self] in
-            // Don't lose a new event that isn't saved, for example when the
-            // user goes to another app to copy something for it.
+            // The user may be going to another app to copy something for a
+            // new event. Clicking there closes the form.
             guard panel.isVisible, !preferences.bool(kPinPanel), newEventPopover == nil else { return }
             var window = NSApp.keyWindow
             while let current = window {
@@ -247,6 +253,10 @@ final class PanelController: NSObject, NSWindowDelegate, NSPopoverDelegate {
         guard let character = event.charactersIgnoringModifiers, character.count == 1 else { return false }
         let modifiers = event.modifierFlags.intersection([.command, .shift, .option, .control])
         let code = Int(event.keyCode)
+
+        // AppKit also asks the panel about the keys pressed in its popovers.
+        // In a form they're for typing.
+        if newEventPopover != nil || datePopover != nil, !modifiers.contains(.command) { return false }
 
         switch modifiers {
         case .command:
@@ -367,7 +377,14 @@ final class PanelController: NSObject, NSWindowDelegate, NSPopoverDelegate {
             detailPopover = nil
             detailInfo = nil
         }
-        if popover === newEventPopover { newEventPopover = nil }
+        if popover === newEventPopover {
+            newEventPopover = nil
+            draftClosed = MonotonicClockTime()
+            let event = NSApp.currentEvent
+            closingClick = event?.type == .leftMouseDown ? event?.eventNumber : nil
+            // Esc closes it before its Cancel button gets the key.
+            if event?.type == .keyDown, Int(event?.keyCode ?? 0) == kVK_Escape { draft = nil }
+        }
         if popover === datePopover { datePopover = nil }
         // The user may have closed it by clicking in another app.
         hideIfInactive()
@@ -406,6 +423,9 @@ final class PanelController: NSObject, NSWindowDelegate, NSPopoverDelegate {
             newEventPopover.close()
             if !reopen { return }
         }
+        // Pressing the mouse button on the new event button closed it.
+        let click = NSApp.currentEvent
+        if !reopen, let closingClick, click?.type == .leftMouseUp, click?.eventNumber == closingClick { return }
         NSApp.activate()
         #if DEBUG
         let canAdd = SampleData.isEnabled || model.eventCenter.calendarAccessGranted
@@ -415,7 +435,16 @@ final class PanelController: NSObject, NSWindowDelegate, NSPopoverDelegate {
         guard canAdd else {
             return alert(L("Calendar access was denied."), L("Petit Cal is more useful when you allow it to add events to your calendars. You can change this setting in System Settings › Privacy & Security › Calendars."))
         }
-        let draft = NewEvent(eventCenter: model.eventCenter, calendar: model.calendar, day: model.nsDate(model.selected))
+        let day = model.nsDate(model.selected)
+        let draft: NewEvent
+        // Clicking outside the form closes it. If the user comes back soon,
+        // show what they wrote.
+        if let old = self.draft, old.hasText, MonotonicClockTime() - draftClosed < 600 {
+            draft = old
+            draft.move(to: day)
+        } else {
+            draft = NewEvent(eventCenter: model.eventCenter, calendar: model.calendar, day: day)
+        }
         guard draft.calendarID != nil else {
             return alert(L("There are no modifiable calendars."), L("Petit Cal cannot create a new event unless there is at least one calendar you have permission to modify."))
         }
@@ -423,16 +452,21 @@ final class PanelController: NSObject, NSWindowDelegate, NSPopoverDelegate {
         if SampleData.showsScreen { (draft.title, draft.location) = ("Coffee with Leo", "Corner Café") }
         #endif
         detailPopover?.close()
+        self.draft = draft
         let view = NewEventView(event: draft, onSave: { [weak self] in
             guard let self else { return }
             do {
                 try draft.save(undoManager: panel.undoManager)
+                self.draft = nil
                 newEventPopover?.close()
             } catch {
                 NSAlert(error: error).runModal()
             }
-        }, onCancel: { [weak self] in self?.newEventPopover?.close() })
-        let popover = popover(view, behavior: .applicationDefined)
+        }, onCancel: { [weak self] in
+            self?.draft = nil
+            self?.newEventPopover?.close()
+        })
+        let popover = popover(view, behavior: .transient)
         newEventPopover = popover
         // Its button is hidden when only the month shows, or may have just
         // appeared.

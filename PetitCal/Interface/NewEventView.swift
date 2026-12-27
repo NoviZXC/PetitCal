@@ -69,7 +69,7 @@ final class NewEvent {
     }
 
     @ObservationIgnored private let eventCenter: EventCenter
-    @ObservationIgnored private let calendar: Calendar
+    @ObservationIgnored let calendar: Calendar
     /// The calendars events can be added to, by account.
     let accounts: [(name: String, calendars: [EKCalendar])]
 
@@ -79,7 +79,7 @@ final class NewEvent {
     var notes = ""
     private(set) var isAllDay = false
     private(set) var start: Date
-    var end: Date
+    private(set) var end: Date
     var frequency = Frequency.none
     var repeatsForever = true
     var repeatEnd: Date
@@ -149,10 +149,28 @@ final class NewEvent {
     var trimmedTitle: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
     var canSave: Bool { !trimmedTitle.isEmpty && end >= start }
 
+    /// Did the user write something that would be a pity to lose?
+    var hasText: Bool { ![title, location, url, notes].allSatisfy { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
+
+    /// Move the event and keep its duration. The days are counted apart
+    /// from the hours, which can change with daylight saving time.
     func setStart(_ date: Date) {
+        let duration = calendar.dateComponents([.day, .hour, .minute], from: start, to: end)
         start = date
-        end = defaultEnd
+        end = calendar.date(byAdding: duration, to: date) ?? defaultEnd
         repeatEnd = max(repeatEnd, date)
+    }
+
+    func setEnd(_ date: Date) {
+        end = date >= start ? date : isAllDay ? start : defaultEnd
+    }
+
+    /// Move the event to another day, at the same time.
+    func move(to day: Date) {
+        let time = calendar.dateComponents([.hour, .minute], from: start)
+        guard !calendar.isDate(day, inSameDayAs: start),
+              let date = calendar.date(bySettingHour: time.hour ?? 0, minute: time.minute ?? 0, second: 0, of: day) else { return }
+        setStart(date)
     }
 
     // MARK: Alerts
@@ -288,8 +306,10 @@ struct NewEventView: View {
                 .labelsHidden()
                 Section {
                     Toggle(label("All-day:"), isOn: Binding(get: { event.isAllDay }, set: event.setAllDay))
-                    DatePicker(label("Starts:"), selection: Binding(get: { event.start }, set: event.setStart), displayedComponents: components)
-                    DatePicker(label("Ends:"), selection: $event.end, in: event.start..., displayedComponents: components)
+                    DateTimeField(label: label("Starts:"), date: event.start, calendar: event.calendar,
+                                  times: event.isAllDay ? nil : TimeOptions(on: event.start, calendar: event.calendar), onChange: event.setStart)
+                    DateTimeField(label: label("Ends:"), date: event.end, calendar: event.calendar, minimum: event.start,
+                                  times: event.isAllDay ? nil : TimeOptions(end: event.end, after: event.start, calendar: event.calendar), onChange: event.setEnd)
                     Picker(label("Repeat:"), selection: $event.frequency) {
                         ForEach(NewEvent.Frequency.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
@@ -299,7 +319,7 @@ struct NewEventView: View {
                             Text(L("On Date")).tag(false)
                         }
                         if !event.repeatsForever {
-                            DatePicker(L("On Date"), selection: $event.repeatEnd, in: event.start..., displayedComponents: .date)
+                            DateTimeField(label: L("On Date"), date: event.repeatEnd, calendar: event.calendar, minimum: event.start) { event.repeatEnd = $0 }
                         }
                     }
                 }
@@ -359,8 +379,6 @@ struct NewEventView: View {
         .frame(width: 360)
         .onAppear { isTitleFocused = true }
     }
-
-    private var components: DatePickerComponents { event.isAllDay ? .date : [.date, .hourAndMinute] }
 
     /// The existing translations end with a colon, which grouped forms
     /// don't use.

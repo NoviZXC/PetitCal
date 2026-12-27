@@ -185,6 +185,10 @@ final class CalendarModel: NSObject, @preconcurrency EventCenterDelegate {
 
     var monthTitle: String {
         _ = localeRevision
+        return Self.title(ofMonth: month)
+    }
+
+    static func title(ofMonth month: MoDate) -> String {
         let identifier = Calendar.current.identifier
         if [.buddhist, .japanese, .republicOfChina].contains(identifier) {
             // These calendars have Gregorian months and days; only the year
@@ -202,13 +206,17 @@ final class CalendarModel: NSObject, @preconcurrency EventCenterDelegate {
         }
         // Gregorian, ISO 8601, or a calendar whose months don't line up
         // with the grid (Hebrew, Islamic, ...): Gregorian month and year.
-        return "\(Self.gregorianFormatter().standaloneMonthSymbols[month.month].capitalizedFirst) \(month.year)"
+        return "\(gregorianFormatter().standaloneMonthSymbols[month.month].capitalizedFirst) \(month.year)"
     }
 
     /// The weekdays' initials, in the order of the columns.
     var weekdaySymbols: [String] {
         _ = localeRevision
-        var symbols = Self.gregorianFormatter().veryShortStandaloneWeekdaySymbols ?? []
+        return Self.weekdaySymbols(weekStart: preferences.weekStart)
+    }
+
+    static func weekdaySymbols(weekStart: Int) -> [String] {
+        var symbols = gregorianFormatter().veryShortStandaloneWeekdaySymbols ?? []
         let locale = Locale.current.identifier
         // French initials are lowercase by convention.
         if locale.hasPrefix("fr") {
@@ -218,7 +226,7 @@ final class CalendarModel: NSObject, @preconcurrency EventCenterDelegate {
         else if locale.hasPrefix("eo") {
             symbols = ["D", "L", "M", "M", "Ĵ", "V", "S"]
         }
-        return (0..<7).map { symbols[($0 + preferences.weekStart) % 7] }
+        return (0..<7).map { symbols[($0 + weekStart) % 7] }
     }
 
     private static func gregorianFormatter() -> DateFormatter {
