@@ -78,6 +78,8 @@ final class PanelController: NSObject, NSWindowDelegate, NSPopoverDelegate {
     /// The event in the form. It stays here for a while when the form
     /// closes without saving or canceling.
     private var draft: NewEvent?
+    /// The selected day when the form last opened.
+    private var draftDay: MoDate?
     private var draftClosed: TimeInterval = 0
     /// The click that closed the form.
     private var closingClick: Int?
@@ -439,9 +441,10 @@ final class PanelController: NSObject, NSWindowDelegate, NSPopoverDelegate {
         let draft: NewEvent
         // Clicking outside the form closes it. If the user comes back soon,
         // show what they wrote.
-        if let old = self.draft, old.hasText, MonotonicClockTime() - draftClosed < 600 {
+        if let old = self.draft, old.hasChanges, MonotonicClockTime() - draftClosed < 600 {
             draft = old
-            draft.move(to: day)
+            // The user may have chosen another day in the form.
+            if model.selected != draftDay { draft.move(to: day) }
         } else {
             draft = NewEvent(eventCenter: model.eventCenter, calendar: model.calendar, day: day)
         }
@@ -453,6 +456,7 @@ final class PanelController: NSObject, NSWindowDelegate, NSPopoverDelegate {
         #endif
         detailPopover?.close()
         self.draft = draft
+        draftDay = model.selected
         let view = NewEventView(event: draft, onSave: { [weak self] in
             guard let self else { return }
             do {

@@ -25,13 +25,13 @@ struct DateTimeField: View {
                 ValueButton(text: date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).year()), isOpen: $showsDays)
                     .accessibilityLabel(label)
                     .popover(isPresented: $showsDays, arrowEdge: .bottom) {
-                        DayPicker(date: date, calendar: calendar, minimum: minimum, onChange: onChange) { showsDays = false }
+                        DayPicker(label: label, date: date, calendar: calendar, minimum: minimum, onChange: onChange) { showsDays = false }
                     }
                 if let times {
                     ValueButton(text: TimeOptions.text(date), isOpen: $showsTimes)
                         .accessibilityLabel(label)
                         .popover(isPresented: $showsTimes, arrowEdge: .bottom) {
-                            TimePicker(date: date, options: times, onChange: onChange) { showsTimes = false }
+                            TimePicker(label: label, date: date, options: times, onChange: onChange) { showsTimes = false }
                         }
                 }
             }
@@ -57,6 +57,14 @@ private struct ValueButton: View {
         }
         .buttonStyle(.plain)
         .fixedSize()
+        .contentShape(.focusEffect, .capsule)
+        // Tab stops here like it does in text fields, also when the user
+        // doesn't navigate to every button with the keyboard.
+        .focusable(interactions: .edit)
+        .onKeyPress(.space) {
+            isOpen = true
+            return .handled
+        }
         .onHover { isHovered = $0 }
         .accessibilityValue(text)
     }
@@ -66,6 +74,7 @@ private struct ValueButton: View {
 
 /// A month to pick a day from. The arrow keys move the day.
 private struct DayPicker: View {
+    let label: String
     let date: Date
     let calendar: Calendar
     let minimum: Date?
@@ -78,7 +87,8 @@ private struct DayPicker: View {
     private let metrics = Preferences.shared.metrics
     private let weekStart = Preferences.shared.weekStart
 
-    init(date: Date, calendar: Calendar, minimum: Date?, onChange: @escaping (Date) -> Void, onDone: @escaping () -> Void) {
+    init(label: String, date: Date, calendar: Calendar, minimum: Date?, onChange: @escaping (Date) -> Void, onDone: @escaping () -> Void) {
+        self.label = label
         self.date = date
         self.calendar = calendar
         self.minimum = minimum
@@ -119,13 +129,17 @@ private struct DayPicker: View {
             }
         }
         .padding(metrics.padding)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(label)
         .focusable()
         .focusEffectDisabled()
         .focused($isFocused)
         .onAppear { isFocused = true }
         .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
             let days = [.leftArrow: -1, .rightArrow: 1, .upArrow: -7, .downArrow: 7][press.key] ?? 0
-            pick(selected.adding(days: days))
+            let day = selected.adding(days: days)
+            pick(day)
+            if day >= first { AccessibilityNotification.Announcement(Self.name(of: day, calendar)).post() }
             return .handled
         }
         .onKeyPress(keys: [.return, .space, .escape]) { _ in
@@ -185,8 +199,12 @@ private struct DayPicker: View {
         .onHover { isOver in
             if isOver, isEnabled { hovered = day } else if hovered == day { hovered = nil }
         }
-        .accessibilityLabel(MakeNSDateWithDate(day, calendar).formatted(.dateTime.weekday(.wide).day().month(.wide).year()))
+        .accessibilityLabel(Self.name(of: day, calendar))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private static func name(of day: MoDate, _ calendar: Calendar) -> String {
+        MakeNSDateWithDate(day, calendar).formatted(.dateTime.weekday(.wide).day().month(.wide).year())
     }
 
     private func show(_ other: MoDate) {
@@ -261,17 +279,22 @@ struct TimeOptions {
     /// Read a time like 8:35, 835, 8.35 pm, 8p or 20:35.
     func read(_ text: String, current: Date) -> Date? {
         guard let time = Self.parse(text, am: calendar.amSymbol, pm: calendar.pmSymbol) else { return nil }
-        var hours = [time.hour]
-        if time.isAmbiguous, Self.uses12Hours {
-            hours = [time.hour % 12, time.hour % 12 + 12]
-            // The same half of the day as now, unless it's too early.
-            if start == nil, calendar.component(.hour, from: current) >= 12 || hours[0] < 7 { hours.reverse() }
-        }
+        let isAfternoon = calendar.component(.hour, from: current) >= 12
+        let hours = time.isAmbiguous && Self.uses12Hours ? [time.hour % 12, time.hour % 12 + 12] : [time.hour]
         func dates(on day: Date) -> [Date] {
             hours.compactMap { calendar.date(bySettingHour: $0, minute: time.minute, second: 0, of: day) }
         }
-        guard let start else { return dates(on: current).first }
-        if current.timeIntervalSince(start) >= 86400, let date = dates(on: current).first(where: { $0 >= start }) { return date }
+        guard let start else {
+            // The same half of the day as now, unless it's too early.
+            return isAfternoon || hours[0] < 7 ? dates(on: current).last : dates(on: current).first
+        }
+        if !calendar.isDate(current, inSameDayAs: start) {
+            // Keep the day and the half of the day, unless the event would
+            // no longer be shorter than a day, like the ones in the list.
+            let isShort = current.timeIntervalSince(start) < 86400
+            let sameDay = dates(on: current).filter { $0 >= start && (!isShort || $0.timeIntervalSince(start) < 86400) }
+            if let date = isAfternoon ? sameDay.last : sameDay.first { return date }
+        }
         // The first one since it starts, maybe on the next day.
         let nextDay = calendar.date(byAdding: .day, value: 1, to: start) ?? start
         return (dates(on: start) + dates(on: nextDay)).first { $0 >= start }
@@ -319,28 +342,34 @@ struct TimeOptions {
 
 /// A list of times, under a field to type another one.
 private struct TimePicker: View {
+    let label: String
     let date: Date
     let options: TimeOptions
     let onChange: (Date) -> Void
     let onDone: () -> Void
 
     @State private var text: String
+    /// The time before typing. Esc goes back to it.
+    @State private var original: Date
     @State private var isEdited = false
     @State private var hovered: Date?
     @FocusState private var isFocused: Bool
     private let metrics = Preferences.shared.metrics
 
-    init(date: Date, options: TimeOptions, onChange: @escaping (Date) -> Void, onDone: @escaping () -> Void) {
+    init(label: String, date: Date, options: TimeOptions, onChange: @escaping (Date) -> Void, onDone: @escaping () -> Void) {
+        self.label = label
         self.date = date
         self.options = options
         self.onChange = onChange
         self.onDone = onDone
         _text = State(initialValue: TimeOptions.text(date))
+        _original = State(initialValue: date)
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            TextField("", text: Binding(get: { text }, set: { if $0 != text { (text, isEdited) = ($0, true) } }))
+            TextField("", text: Binding(get: { text }, set: type))
+                .accessibilityLabel(label)
                 .textFieldStyle(.plain)
                 .font(.system(size: metrics.fontSize + 1, weight: .semibold).monospacedDigit())
                 .multilineTextAlignment(.center)
@@ -354,7 +383,7 @@ private struct TimePicker: View {
                     return .handled
                 }
                 .onKeyPress(.escape) {
-                    isEdited = false
+                    if isEdited { onChange(original) }
                     onDone()
                     return .handled
                 }
@@ -373,10 +402,6 @@ private struct TimePicker: View {
         }
         .frame(width: options.options.contains { $0.duration != nil } ? 190 : 140)
         .onAppear { isFocused = true }
-        .onDisappear {
-            // Clicking elsewhere keeps what the user typed.
-            if isEdited, let time = options.read(text, current: date) { onChange(time) }
-        }
     }
 
     private var nearest: Date? {
@@ -386,7 +411,6 @@ private struct TimePicker: View {
     private func row(_ option: TimeOptions.Option) -> some View {
         let isSelected = option.date == date
         return Button {
-            isEdited = false
             onChange(option.date)
             onDone()
         } label: {
@@ -414,20 +438,23 @@ private struct TimePicker: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
+    /// Use the time while it's typed, so it isn't lost by clicking elsewhere.
+    private func type(_ newText: String) {
+        guard newText != text else { return }
+        (text, isEdited) = (newText, true)
+        onChange(options.read(newText, current: original) ?? original)
+    }
+
     private func submit() {
-        if isEdited {
-            guard let time = options.read(text, current: date) else { return NSSound.beep() }
-            isEdited = false
-            onChange(time)
-        }
+        if isEdited, options.read(text, current: original) == nil { return NSSound.beep() }
         onDone()
     }
 
     private func move(down: Bool) {
         let dates = options.options.map(\.date)
         guard let next = down ? dates.first(where: { $0 > date }) : dates.last(where: { $0 < date }) else { return NSSound.beep() }
-        isEdited = false
         text = TimeOptions.text(next)
+        (original, isEdited) = (next, false)
         onChange(next)
     }
 }
