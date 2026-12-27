@@ -24,7 +24,7 @@
 @property (nonatomic, readonly) BOOL calendarAccessGranted;
 
 // Has the user granted, denied or not yet been asked for
-// reminders access? Itsycal only asks when the user clicks
+// reminders access? Petit Cal only asks when the user clicks
 // Show Reminders in Prefs, never at launch.
 @property (nonatomic, readonly) EKAuthorizationStatus remindersAuthorizationStatus;
 

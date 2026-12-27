@@ -11,7 +11,7 @@
 #import <AppKit/NSAlert.h>
 #import <AppKit/NSGraphics.h>
 #import "EventCenter.h"
-#import "Itsycal.h"
+#import "PetitCal.h"
 #import "ReminderRecurrence.h"
 
 // NSUserDefaults key for array of selected calendar IDs.
@@ -99,7 +99,7 @@ static EventMaker EventMakerForEvent(EKEvent *event); // see below
         else {
             // Fail silently. The alternative is to kick out to the
             // delegate so it can display an informative alert. But
-            // that would happen every time the user launches Itsycal
+            // that would happen every time the user launches Petit Cal
             // (including when the system launches it at startup) and
             // seeing the same modal alert would get old fast.
             // Reminders don't need calendar access, so fetch them
@@ -527,7 +527,7 @@ static EventMaker EventMakerForEvent(EKEvent *event); // see below
 }
 
 // The fields of an event that undo checks to tell whether it changed
-// after Itsycal saved it. The store may normalize saved dates, so
+// after Petit Cal saved it. The store may normalize saved dates, so
 // times are compared to the minute (the date pickers' precision),
 // and all-day events by start day only.
 - (NSArray *)_undoFingerprintForEvent:(EKEvent *)event {
@@ -912,9 +912,9 @@ static EventMaker EventMakerForEvent(EKEvent *event); // see below
 }
 
 // Is a completed reminder lingering? It lingers for
-// kCompletedReminderLinger seconds from when Itsycal first sees it
+// kCompletedReminderLinger seconds from when Petit Cal first sees it
 // completed, if that's right after it was checked off (here or
-// elsewhere): Itsycal saw it incomplete in the previous fetch, or it
+// elsewhere): Petit Cal saw it incomplete in the previous fetch, or it
 // was completed a moment ago (e.g. the completed copy EventKit saves
 // when a repeating reminder is checked off, which was never
 // incomplete). Records when it was first seen, and lowers *nextExpiry
@@ -1202,7 +1202,7 @@ static NSArray<NSDictionary *> *AlarmValuesOfReminder(EKReminder *reminder)
 // =========================================================================
 
 // Return a block that makes a new, unsaved copy of event, with the
-// fields Itsycal's new-event popover sets (see -[EventViewController
+// fields Petit Cal's new-event popover sets (see -[EventViewController
 // saveEvent:]). The block captures plain values, not EventKit
 // objects, because -[EKEventStore reset] discards unsaved objects.
 static EventMaker EventMakerForEvent(EKEvent *event)

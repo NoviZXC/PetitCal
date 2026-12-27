@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Make the app's sounds from scratch: the timer's alarm and the hourly beep.
 
-Usage: Design/make-sounds.py (writes Itsycal/Sounds, needs macOS's afconvert)
+Usage: Design/make-sounds.py (writes PetitCal/Sounds, needs macOS's afconvert)
 """
 import math, pathlib, struct, subprocess, tempfile, wave
 
 RATE = 44100
-FOLDER = pathlib.Path(__file__).resolve().parent.parent / "Itsycal/Sounds"
+FOLDER = pathlib.Path(__file__).resolve().parent.parent / "PetitCal/Sounds"
 
 
 def bell(frequency, seconds, partials):

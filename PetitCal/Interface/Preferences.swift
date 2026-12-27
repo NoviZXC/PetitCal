@@ -34,7 +34,7 @@ final class Preferences {
         // Get the default first day of the week for the user's locale.
         let weekStart = min(max(Calendar.autoupdatingCurrent.firstWeekday - 1, 0), 6)
         defaults.register(defaults: [
-            kPinItsycal: false,
+            kPinPanel: false,
             kShowWeeks: false,
             kHighlightedDOWs: 0,
             kShowEventDays: 7,

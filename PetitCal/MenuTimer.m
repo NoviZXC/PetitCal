@@ -7,7 +7,7 @@
 //
 
 #import "MenuTimer.h"
-#import "Itsycal.h"
+#import "PetitCal.h"
 #import "MoUtils.h"
 
 // The longest timer, in minutes, and where the slider starts
@@ -24,7 +24,7 @@ static const CGFloat kSliderViewInset = 14;  // left and right
 // How late the end timer can fire and still ring. It's normally on
 // time (see _activity), so this only allows for small delays. Later
 // than this (the Mac was asleep at the end time), the timer ends
-// without ringing. A timer that ended while Itsycal wasn't running
+// without ringing. A timer that ended while Petit Cal wasn't running
 // never rings; see -init.
 static const NSTimeInterval kLateAlarmGrace = 10;
 
@@ -51,8 +51,8 @@ static const NSTimeInterval kLateAlarmGrace = 10;
 {
     self = [super init];
     if (self) {
-        // Resume a timer saved before Itsycal quit. If it ended while
-        // Itsycal wasn't running, drop it without ringing. If the saved
+        // Resume a timer saved before Petit Cal quit. If it ended while
+        // Petit Cal wasn't running, drop it without ringing. If the saved
         // end is more than the longest timer away (the date is bad),
         // bring it in to that, so the timer, and keeping the Mac awake
         // for it, can't go on for hours.
@@ -303,7 +303,7 @@ static const NSTimeInterval kLateAlarmGrace = 10;
     slider.continuous = YES;
     slider.controlSize = NSControlSizeSmall;
     // Otherwise the filled part of the track is the accent color when
-    // Itsycal is the active app and gray when it isn't, which varies
+    // Petit Cal is the active app and gray when it isn't, which varies
     // with what was clicked last. Make it always gray.
     slider.tintProminence = NSTintProminenceNone;
     slider.accessibilityLabel = NSLocalizedString(@"Timer Duration", @"Accessibility label for the timer's minutes slider");

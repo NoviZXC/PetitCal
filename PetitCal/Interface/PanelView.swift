@@ -198,9 +198,9 @@ private struct Toolbar: View {
             GlyphButton("plus", L("New Event"), "⌘N", metrics) { controller.newEvent() }
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { controller.newEventAnchor = $0 }
             Spacer()
-            let isPinned = preferences.bool(kPinItsycal)
+            let isPinned = preferences.bool(kPinPanel)
             GlyphButton(isPinned ? "pin.fill" : "pin", isPinned ? L("Unpin Petit Cal") : L("Pin Petit Cal"), "P", metrics, isOn: isPinned) {
-                preferences.toggle(kPinItsycal)
+                preferences.toggle(kPinPanel)
             }
             GlyphButton("calendar", L("Open Calendar"), "⌘O", metrics) { controller.openCalendar() }
             Menu {
