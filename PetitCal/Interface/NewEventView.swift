@@ -69,7 +69,7 @@ final class NewEvent {
     }
 
     @ObservationIgnored private let eventCenter: EventCenter
-    @ObservationIgnored private let calendar: Calendar
+    @ObservationIgnored let calendar: Calendar
     /// The calendars events can be added to, by account.
     let accounts: [(name: String, calendars: [EKCalendar])]
 
@@ -79,16 +79,36 @@ final class NewEvent {
     var notes = ""
     private(set) var isAllDay = false
     private(set) var start: Date
-    var end: Date
+    private(set) var end: Date
     var frequency = Frequency.none
     var repeatsForever = true
-    var repeatEnd: Date
+    /// Never before the start, but moving the start back restores it.
+    var repeatEnd: Date {
+        get { max(chosenRepeatEnd, start) }
+        set { chosenRepeatEnd = newValue }
+    }
+    private var chosenRepeatEnd: Date
     private(set) var calendarID: String?
     /// Indexes in `alertOptions`, with at most one 0 (none), at the end.
     private(set) var alerts = [0]
     /// The calendar's default alert, and whether the user kept it.
     @ObservationIgnored private var defaultAlert = 0
     @ObservationIgnored private var keepsDefaultAlert = true
+
+    /// What the user can change, to know if they did.
+    private struct Values: Equatable {
+        var texts: [String]
+        var dates: [Date]
+        var isAllDay: Bool
+        var frequency: Frequency
+        var calendarID: String?
+        var alerts: [Int]
+    }
+    private var values: Values {
+        Values(texts: [title, location, url, notes], dates: [start, end], isAllDay: isAllDay, frequency: frequency, calendarID: calendarID, alerts: alerts)
+    }
+    @ObservationIgnored private var initialValues: Values?
+    var hasChanges: Bool { values != initialValues }
 
     init(eventCenter: EventCenter, calendar: Calendar, day: Date) {
         self.eventCenter = eventCenter
@@ -121,14 +141,15 @@ final class NewEvent {
         }
         self.start = start
         end = start
-        repeatEnd = start
+        chosenRepeatEnd = start
         end = defaultEnd
-        repeatEnd = end
+        chosenRepeatEnd = end
 
         let calendars = accounts.flatMap(\.calendars)
         let defaultID = eventCenter.defaultCalendarIdentifier
         calendarID = (calendars.first { $0.calendarIdentifier == defaultID } ?? calendars.first)?.calendarIdentifier
         resetAlerts()
+        initialValues = values
     }
 
     /// The end for the default duration in Calendar's settings. The sandbox
@@ -149,10 +170,24 @@ final class NewEvent {
     var trimmedTitle: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
     var canSave: Bool { !trimmedTitle.isEmpty && end >= start }
 
+    /// Move the event and keep its duration. The days are counted apart
+    /// from the hours, which can change with daylight saving time.
     func setStart(_ date: Date) {
+        let duration = calendar.dateComponents([.day, .hour, .minute], from: start, to: end)
         start = date
-        end = defaultEnd
-        repeatEnd = max(repeatEnd, date)
+        end = calendar.date(byAdding: duration, to: date) ?? defaultEnd
+    }
+
+    func setEnd(_ date: Date) {
+        end = date >= start ? date : isAllDay ? start : defaultEnd
+    }
+
+    /// Move the event to another day, at the same time.
+    func move(to day: Date) {
+        let time = calendar.dateComponents([.hour, .minute], from: start)
+        guard !calendar.isDate(day, inSameDayAs: start),
+              let date = calendar.date(bySettingHour: time.hour ?? 0, minute: time.minute ?? 0, second: 0, of: day) else { return }
+        setStart(date)
     }
 
     // MARK: Alerts
@@ -288,8 +323,10 @@ struct NewEventView: View {
                 .labelsHidden()
                 Section {
                     Toggle(label("All-day:"), isOn: Binding(get: { event.isAllDay }, set: event.setAllDay))
-                    DatePicker(label("Starts:"), selection: Binding(get: { event.start }, set: event.setStart), displayedComponents: components)
-                    DatePicker(label("Ends:"), selection: $event.end, in: event.start..., displayedComponents: components)
+                    DateTimeField(label: label("Starts:"), date: event.start, calendar: event.calendar,
+                                  times: event.isAllDay ? nil : TimeOptions(on: event.start, calendar: event.calendar), onChange: event.setStart)
+                    DateTimeField(label: label("Ends:"), date: event.end, calendar: event.calendar, minimum: event.start,
+                                  times: event.isAllDay ? nil : TimeOptions(end: event.end, after: event.start, calendar: event.calendar), onChange: event.setEnd)
                     Picker(label("Repeat:"), selection: $event.frequency) {
                         ForEach(NewEvent.Frequency.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
@@ -299,7 +336,7 @@ struct NewEventView: View {
                             Text(L("On Date")).tag(false)
                         }
                         if !event.repeatsForever {
-                            DatePicker(L("On Date"), selection: $event.repeatEnd, in: event.start..., displayedComponents: .date)
+                            DateTimeField(label: L("On Date"), date: event.repeatEnd, calendar: event.calendar, minimum: event.start) { event.repeatEnd = $0 }
                         }
                     }
                 }
@@ -359,8 +396,6 @@ struct NewEventView: View {
         .frame(width: 360)
         .onAppear { isTitleFocused = true }
     }
-
-    private var components: DatePickerComponents { event.isAllDay ? .date : [.date, .hourAndMinute] }
 
     /// The existing translations end with a colon, which grouped forms
     /// don't use.
