@@ -10,6 +10,8 @@ cp Local.xcconfig.example Local.xcconfig
 
 `scripts/package-release.sh notes.md` builds the app, signs it with a Developer ID, has Apple notarize it and writes the ZIP, its checksum, the ZIP for updates and `appcast.xml` to `dist/`. Upload all four to the release: the app looks for updates in the latest release's `appcast.xml`, and shows the notes in it.
 
+If Apple can't notarize it, `NOTARY_PROFILE=none scripts/package-release.sh notes.md` only signs it with the Developer ID. macOS blocks a downloaded copy of such a release the first time, so its text has to say how to allow it.
+
 `scripts/notarize-app.sh` says how to set up the certificate and Apple credentials it needs.
 
 The repository was called ItsycalPlus before 1.3. Never create another repository with that name, because copies of 1.2 look for updates at the old address and GitHub only redirects it while that name is free.

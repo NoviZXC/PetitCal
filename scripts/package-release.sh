@@ -11,6 +11,9 @@
 # identifier changed too. Later ones find it by its identifier.
 #
 # Usage: package-release.sh notes.md
+# If Apple can't notarize it, NOTARY_PROFILE=none package-release.sh notes.md
+# only signs it. macOS then blocks a downloaded copy the first time, so the
+# release has to say how to allow it.
 # The notes are what the app shows when there's an update. The appcast is
 # signed with the private key in the Keychain, in the ItsycalPlus account.
 set -euo pipefail
@@ -65,6 +68,8 @@ for zip in $name $update; do
     ditto -x -k "$derived/$zip" "$derived/unpacked"
 done
 for unpacked in "Petit Cal.app" ItsycalPlus.app; do
+    codesign --verify --deep --strict "$derived/unpacked/$unpacked"
+    [[ ${NOTARY_PROFILE:-} != none ]] || continue
     xcrun stapler validate "$derived/unpacked/$unpacked"
     spctl --assess --type execute --verbose=2 "$derived/unpacked/$unpacked"
 done
@@ -89,3 +94,4 @@ rm -f "dist/$name" "dist/$name.sha256" "dist/$update" dist/appcast.xml
 mv "$derived/$name" "$derived/$update" "$derived/updates/appcast.xml" dist/
 (cd dist && shasum -a 256 "$name" > "$name.sha256")
 echo "dist/$name"
+[[ ${NOTARY_PROFILE:-} != none ]] || echo "Not notarized: say in the release how to open it"
