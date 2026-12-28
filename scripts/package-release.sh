@@ -59,13 +59,14 @@ version=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.pli
 minimum=$(plutil -extract LSMinimumSystemVersion raw "$app/Contents/Info.plist")
 name="PetitCal-$version-macOS$minimum.zip"
 update="PetitCal-$version-update.zip"
-ditto -c -k --keepParent "$app" "$derived/$name"
+ditto -c -k --norsrc --noextattr --keepParent "$app" "$derived/$name"
 mkdir "$derived/renamed"
 ditto "$app" "$derived/renamed/ItsycalPlus.app"
-ditto -c -k --keepParent "$derived/renamed/ItsycalPlus.app" "$derived/$update"
-# Check what people will get.
+ditto -c -k --norsrc --noextattr --keepParent "$derived/renamed/ItsycalPlus.app" "$derived/$update"
+# Check what people will get. unzip, unlike ditto, leaves any hidden ._ files
+# in the app, and they break its signature.
 for zip in $name $update; do
-    ditto -x -k "$derived/$zip" "$derived/unpacked"
+    unzip -q "$derived/$zip" -d "$derived/unpacked"
 done
 for unpacked in "Petit Cal.app" ItsycalPlus.app; do
     codesign --verify --deep --strict "$derived/unpacked/$unpacked"
