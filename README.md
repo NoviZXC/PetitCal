@@ -108,4 +108,4 @@ The interface is in [`PetitCal/Interface`](PetitCal/Interface), and the event en
 
 ## License
 
-[MIT](LICENSE.txt). Petit Cal is based on Itsycal, by Sanjay Madan. The app includes [MASShortcut](https://github.com/cocoabits/MASShortcut) and [Sparkle](https://sparkle-project.org); see [Licenses.txt](Itsycal/Licenses.txt).
+[MIT](LICENSE.txt). Petit Cal is based on Itsycal, by Sanjay Madan. The app includes [MASShortcut](https://github.com/cocoabits/MASShortcut) and [Sparkle](https://sparkle-project.org); see [Licenses.txt](PetitCal/Licenses.txt).
