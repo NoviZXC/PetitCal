@@ -54,7 +54,7 @@ Petit Cal is a separate app, with its own name, icon and settings. You can keep 
 ## Installing
 
 1. Download the ZIP from the [latest release](https://github.com/NoviZXC/PetitCal/releases/latest) and extract it.
-2. Drag **Petit Cal.app** into **Applications** and open it.
+2. Drag **Petit Cal.app** into **Applications** and open it. Apple hasn't notarized version 1.3, so macOS blocks it the first time: allow it in **System Settings → Privacy & Security → Open Anyway**.
 3. Allow access to your calendars when it asks. For reminders, choose **Show Reminders…** in **Settings → Events**.
 
 The first time you open it, Petit Cal asks whether to look for new versions once a day. When there's one, it shows what's new and you choose whether to install it. You can change this, install updates without being asked, or look for one right away in **Settings → General**. Updates are signed, and the app rejects any that aren't.
